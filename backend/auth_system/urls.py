@@ -11,7 +11,9 @@ from accounts.views import (
 from prediction.views import (
     predict_crowd,
     stations_list,
-    timetable
+    timetable,
+    crowd_stats,
+    peak_hours
 )
 
 urlpatterns = [
@@ -28,4 +30,8 @@ urlpatterns = [
     path('api/predict/', predict_crowd),
     path('api/stations/', stations_list),
     path('api/timetable/', timetable),
+
+    # Dashboard APIs
+    path('api/crowd-stats/', crowd_stats),
+    path('api/peak-hours/', peak_hours),
 ]
