@@ -166,7 +166,6 @@ def user_login(request):
 # ✅ PROTECTED DASHBOARD
 @login_required
 def dashboard(request):
-
     return JsonResponse({
-        "message": f"Welcome {request.user.username} 🎉"
+        "message": f"Welcome {request.user.username}"
     })
