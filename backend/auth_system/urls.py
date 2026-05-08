@@ -4,8 +4,11 @@ from django.urls import path
 from accounts.views import (
     register,
     user_login,
+    admin_login,
     verify_email,
-    dashboard
+    dashboard,
+    otp_resend,
+    otp_verify_register,
 )
 
 from prediction.views import (
@@ -23,8 +26,11 @@ urlpatterns = [
     # AUTH APIs
     path('register/', register),
     path('login/', user_login),
+    path('admin-login/', admin_login),
     path('verify/<str:token>/', verify_email),
     path('dashboard/', dashboard),
+    path('otp/resend/', otp_resend),
+    path('otp/verify-register/', otp_verify_register),
 
     # Prediction APIs
     path('api/predict/', predict_crowd),

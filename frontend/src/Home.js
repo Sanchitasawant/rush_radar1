@@ -91,6 +91,31 @@ const globalStyles = `
     background: linear-gradient(90deg, transparent, rgba(14,165,233,0.6), transparent);
     animation: scanLine 3s linear infinite;
   }
+
+  /* Responsive polish (keep layout, prevent overflow) */
+  @media (max-width: 980px) {
+    .rr-main-grid {
+      grid-template-columns: 1fr !important;
+      padding: 28px 16px !important;
+      gap: 20px !important;
+    }
+    .rr-navbar-wrap {
+      padding: 0 16px !important;
+    }
+    .rr-hero-title {
+      font-size: clamp(44px, 10vw, 64px) !important;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .rr-navbar-links {
+      gap: 8px !important;
+    }
+    .rr-navbar-links button {
+      padding: 9px 14px !important;
+      border-radius: 12px !important;
+    }
+  }
 `;
 
 function Home() {
@@ -197,7 +222,7 @@ function Home() {
       }} />
 
       {/* ── NAVBAR ── */}
-      <nav style={{
+      <nav className="rr-navbar-wrap" style={{
         position: "sticky", top: 0, zIndex: 100,
         display: "flex", alignItems: "center", justifyContent: "space-between",
         padding: "0 40px", height: "68px",
@@ -234,7 +259,7 @@ function Home() {
         </div>
 
         {/* Nav links */}
-        <div style={{ display: "flex", gap: "10px" }}>
+        <div className="rr-navbar-links" style={{ display: "flex", gap: "10px" }}>
           {[
             { label: "🏠 Home", path: "/" },
             { label: "📋 Timetable", path: "/timetable" },
@@ -257,7 +282,7 @@ function Home() {
       </nav>
 
       {/* ── MAIN CONTENT ── */}
-      <div style={{
+      <div className="rr-main-grid" style={{
         maxWidth: "1260px", margin: "0 auto", padding: "40px 30px",
         display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px",
         position: "relative", zIndex: 1,
@@ -268,7 +293,7 @@ function Home() {
 
           {/* Hero text */}
           <div className="card-anim" style={{ animation: "floatUp 0.6s ease forwards" }}>
-            <h1 style={{
+            <h1 className="rr-hero-title" style={{
               fontFamily: "'Rajdhani', sans-serif",
               fontSize: "72px", lineHeight: "1.0", fontWeight: 700, marginBottom: "16px",
             }}>

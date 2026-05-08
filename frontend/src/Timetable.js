@@ -61,13 +61,14 @@ function Timetable() {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          padding: "30px",
+          padding: "clamp(16px, 3vw, 30px)",
           color: "white",
           fontFamily: "Poppins"
         }}
       >
 
         <div
+          className="tt-shell"
           style={{
             width: "100%",
             maxWidth: "1400px",
@@ -84,6 +85,7 @@ function Timetable() {
           {/* LEFT SIDE */}
 
           <div
+            className="tt-left"
             style={{
               padding: "60px"
             }}
@@ -353,6 +355,23 @@ function Timetable() {
           </div>
 
         </div>
+
+        {/* Responsive tweaks (no layout redesign) */}
+        <style>{`
+          @media (max-width: 980px) {
+            .tt-shell {
+              grid-template-columns: 1fr !important;
+            }
+            .tt-left {
+              padding: 34px !important;
+            }
+          }
+          @media (max-width: 520px) {
+            .tt-left {
+              padding: 24px !important;
+            }
+          }
+        `}</style>
 
       </div>
 

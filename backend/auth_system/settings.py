@@ -26,7 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-2c85$t7lht@b#06pd6%wa4%h6oxteeo&*k#2&xb3lve*nzsiw)'
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-dev-only")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -37,13 +37,14 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'accounts',
+    'accounts.apps.AccountsConfig',
     'corsheaders',
     'prediction',
     'timetable',
@@ -83,6 +84,7 @@ WSGI_APPLICATION = 'auth_system.wsgi.application'
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 LOGIN_URL = '/login/'
 CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
@@ -131,10 +133,61 @@ EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
-EMAIL_HOST_USER = 'sanchitasawant230@gmail.com'
-EMAIL_HOST_PASSWORD = 'ckqkvfrjjbkaqldn'
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Local static assets (Jazzmin custom CSS/logo)
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+# --- Jazzmin (Admin UI theme) ---
+# This only changes styling/branding of Django admin; it does not change permissions,
+# routes, models, or admin functionality.
+JAZZMIN_SETTINGS = {
+    "site_title": "Mumbai Railway Rush Radar Admin",
+    "site_header": "Mumbai Railway Rush Radar Admin",
+    "site_brand": "Rush Radar",
+    "welcome_sign": "Welcome to Mumbai Railway Rush Radar Admin",
+    "site_logo": "brand/rushradar.svg",
+    "login_logo": "brand/rushradar.svg",
+    "site_icon": "brand/rushradar.svg",
+    "copyright": "Mumbai Railway Rush Radar",
+    "search_model": "accounts.User",
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "order_with_respect_to": ["accounts", "auth", "prediction", "timetable", "trains"],
+    "custom_css": "admin/rushradar.css",
+    "icons": {
+        "accounts.User": "fas fa-user",
+        "auth.Group": "fas fa-users-cog",
+    },
+    "default_icon_parents": "fas fa-chevron-circle-right",
+    "default_icon_children": "fas fa-circle",
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "theme": "darkly",
+    "dark_mode_theme": "darkly",
+    "navbar_small_text": False,
+    "footer_small_text": False,
+    "body_small_text": False,
+    "brand_small_text": False,
+    "brand_colour": "navbar-primary",
+    "accent": "accent-primary",
+    "navbar": "navbar-dark",
+    "no_navbar_border": True,
+    "sidebar": "sidebar-dark",
+    "sidebar_nav_small_text": False,
+    "sidebar_disable_expand": False,
+    "sidebar_nav_child_indent": True,
+    "sidebar_nav_compact_style": False,
+    "sidebar_nav_legacy_style": False,
+    "sidebar_nav_flat_style": True,
+    "actions_sticky_top": True,
+}

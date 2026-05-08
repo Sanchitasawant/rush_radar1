@@ -57,6 +57,11 @@ function LandingPage() {
           }
         }
 
+        @keyframes softGlow {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(232,224,208,.0), 0 10px 26px rgba(0,0,0,.18); }
+          50%      { box-shadow: 0 0 0 6px rgba(232,224,208,.04), 0 18px 50px rgba(0,0,0,.22); }
+        }
+
         @keyframes blink {
           0%,100%{opacity:1}
           50%{opacity:.3}
@@ -112,6 +117,7 @@ function LandingPage() {
           color: #0B2545;
           border: none;
           transition: all .25s ease;
+          min-height: 50px;
         }
 
         .rr-cta-main:hover {
@@ -125,6 +131,14 @@ function LandingPage() {
           color: rgba(232,224,208,.45);
           border: 1px solid rgba(232,224,208,.15);
           transition: all .2s ease;
+          min-height: 50px;
+        }
+        .rr-cta-main:focus-visible,
+        .rr-cta-sub:focus-visible,
+        .rr-btn-solid:focus-visible,
+        .rr-btn-ghost:focus-visible {
+          outline: none;
+          box-shadow: 0 0 0 4px rgba(232,224,208,.12);
         }
 
         .rr-cta-sub:hover {
@@ -601,6 +615,7 @@ function LandingPage() {
               fontSize: 15,
               fontWeight: 700,
               cursor: "pointer",
+              animation: "softGlow 4.5s ease-in-out infinite",
             }}
           >
             Get started

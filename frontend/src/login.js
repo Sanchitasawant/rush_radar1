@@ -33,7 +33,7 @@ function Login() {
       const res = await axios.post(
         "http://127.0.0.1:8000/login/",
         formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
+        { headers: { "Content-Type": "multipart/form-data" }, withCredentials: true }
       );
       alert(res.data.message);
       localStorage.setItem("isLoggedIn", "true");
@@ -50,8 +50,42 @@ function Login() {
     }
   };
 
+  const handleAdminLogin = async () => {
+    if (!data.username || !data.password) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("username", data.username);
+    formData.append("password", data.password);
+
+    try {
+      setLoading(true);
+      const res = await axios.post(
+        "http://127.0.0.1:8000/admin-login/",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          withCredentials: true,
+        }
+      );
+      alert(res.data?.message || "Admin login successful");
+      window.location.href = "http://127.0.0.1:8000/admin/";
+    } catch (err) {
+      console.error(err);
+      const msg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        "Admin login failed";
+      alert(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const fields = [
-    { name: "username", icon: "👤", placeholder: "Enter username", type: "text",     autoComplete: "off"          },
+    { name: "username", icon: "👤", placeholder: "Enter email or username", type: "text",     autoComplete: "off"          },
     { name: "password", icon: "🔒", placeholder: "Enter password", type: "password", autoComplete: "new-password" },
   ];
 
@@ -165,6 +199,7 @@ function Login() {
           animation: pulseBtn 3s ease-in-out infinite;
           transition: transform 0.2s ease;
           max-width: 420px;
+          min-height: 52px;
         }
         .rr-btn:hover { transform: translateY(-2px); }
         .rr-btn:active { transform: scale(0.98); }
@@ -182,6 +217,13 @@ function Login() {
           transition: all 0.2s ease;
           font-family: 'DM Sans', sans-serif;
           backdrop-filter: blur(10px);
+          min-height: 44px;
+        }
+        .rr-input::placeholder { color: rgba(255,255,255,0.42); }
+        .rr-btn:focus-visible,
+        .home-btn:focus-visible {
+          outline: none;
+          box-shadow: 0 0 0 4px rgba(0,198,255,0.18);
         }
         .home-btn:hover {
           background: rgba(0,198,255,0.12);
@@ -340,6 +382,22 @@ function Login() {
                 Signing in...
               </span>
             ) : "⚡ SIGN IN"}
+          </button>
+
+          {/* ADMIN LOGIN */}
+          <button
+            className="home-btn"
+            onClick={handleAdminLogin}
+            disabled={loading}
+            style={{
+              marginTop: "0.9rem",
+              width: "100%",
+              maxWidth: 420,
+              padding: "12px 18px",
+              borderRadius: 14,
+            }}
+          >
+            Login as Admin
           </button>
 
           {/* REGISTER LINK */}

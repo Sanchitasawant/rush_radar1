@@ -10,6 +10,10 @@ function Register() {
     password: ""
   });
 
+  const [step, setStep] = useState("register"); // register | otp
+  const [otp, setOtp] = useState("");
+  const [otpId, setOtpId] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [focused, setFocused] = useState("");
 
@@ -42,6 +46,12 @@ function Register() {
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
+      if (res.data?.otp_required) {
+        alert(res.data.message || "OTP sent to your email");
+        setOtpId(res.data.otp_id);
+        setStep("otp");
+        return;
+      }
       alert(res.data.message || "Registered successfully");
       navigate("/login");
     } catch (error) {
@@ -51,6 +61,61 @@ function Register() {
         error.response?.data?.message ||
         "Server error or CORS issue";
       alert(errorMsg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (!otpId || !otp) {
+      alert("Enter OTP");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("otp_id", otpId);
+    formData.append("otp", otp);
+
+    try {
+      setLoading(true);
+      const res = await axios.post(
+        "http://127.0.0.1:8000/otp/verify-register/",
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+      alert(res.data?.message || "Verified");
+      navigate("/login");
+    } catch (error) {
+      const msg =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        "OTP verification failed";
+      alert(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!otpId) return;
+    const formData = new FormData();
+    formData.append("otp_id", otpId);
+
+    try {
+      setLoading(true);
+      const res = await axios.post(
+        "http://127.0.0.1:8000/otp/resend/",
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+      alert(res.data?.message || "OTP resent");
+      if (res.data?.otp_id) setOtpId(res.data.otp_id);
+    } catch (error) {
+      const msg =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        "Resend failed";
+      alert(msg);
     } finally {
       setLoading(false);
     }
@@ -171,6 +236,7 @@ function Register() {
           font-family: 'Rajdhani', sans-serif;
           animation: pulseBtn 3s ease-in-out infinite;
           transition: transform 0.2s ease;
+          min-height: 52px;
         }
         .rr-btn:hover { transform: translateY(-2px); }
         .rr-btn:active { transform: scale(0.98); }
@@ -188,6 +254,13 @@ function Register() {
           transition: all 0.2s ease;
           font-family: 'DM Sans', sans-serif;
           backdrop-filter: blur(10px);
+          min-height: 44px;
+        }
+        .rr-input::placeholder { color: rgba(255,255,255,0.42); }
+        .rr-btn:focus-visible,
+        .home-btn:focus-visible {
+          outline: none;
+          box-shadow: 0 0 0 4px rgba(0,198,255,0.18);
         }
         .home-btn:hover {
           background: rgba(0,198,255,0.12);
@@ -300,54 +373,100 @@ function Register() {
             station insights and real-time train updates.
           </p>
 
-          {/* FIELDS */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 420 }}>
-            {/* Hidden honeypot fields to block browser autofill */}
-            <input type="text" name="fake_user" style={{ display: "none" }} readOnly />
-            <input type="password" name="fake_pass" style={{ display: "none" }} readOnly />
+          {step === "register" ? (
+            <>
+              {/* FIELDS */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 420 }}>
+                {/* Hidden honeypot fields to block browser autofill */}
+                <input type="text" name="fake_user" style={{ display: "none" }} readOnly />
+                <input type="password" name="fake_pass" style={{ display: "none" }} readOnly />
 
-            {fields.map(({ name, icon, placeholder, type, autoComplete }) => (
-              <div key={name} style={{ position: "relative" }}>
-                <span style={{
-                  position: "absolute", left: 17, top: "50%",
-                  transform: "translateY(-50%)",
-                  fontSize: 17,
-                  opacity: focused === name ? 1 : 0.45,
-                  transition: "opacity 0.2s",
-                  pointerEvents: "none",
-                }}>{icon}</span>
-                <input
-                  className="rr-input"
-                  name={name}
-                  type={type}
-                  placeholder={placeholder}
-                  value={data[name]}
-                  onChange={handleChange}
-                  onFocus={() => setFocused(name)}
-                  onBlur={() => setFocused("")}
-                  autoComplete={autoComplete}
-                  readOnly={false}
-                />
+                {fields.map(({ name, icon, placeholder, type, autoComplete }) => (
+                  <div key={name} style={{ position: "relative" }}>
+                    <span style={{
+                      position: "absolute", left: 17, top: "50%",
+                      transform: "translateY(-50%)",
+                      fontSize: 17,
+                      opacity: focused === name ? 1 : 0.45,
+                      transition: "opacity 0.2s",
+                      pointerEvents: "none",
+                    }}>{icon}</span>
+                    <input
+                      className="rr-input"
+                      name={name}
+                      type={type}
+                      placeholder={placeholder}
+                      value={data[name]}
+                      onChange={handleChange}
+                      onFocus={() => setFocused(name)}
+                      onBlur={() => setFocused("")}
+                      autoComplete={autoComplete}
+                      readOnly={false}
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          {/* BUTTON */}
-          <button className="rr-btn" onClick={handleSubmit} disabled={loading} style={{ maxWidth: 420 }}>
-            {loading ? (
-              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-                <span style={{
-                  width: 16, height: 16,
-                  border: "2px solid rgba(255,255,255,0.3)",
-                  borderTop: "2px solid white",
-                  borderRadius: "50%",
-                  animation: "spin 0.8s linear infinite",
-                  display: "inline-block",
-                }} />
-                Registering...
-              </span>
-            ) : "⚡ CREATE ACCOUNT"}
-          </button>
+              {/* BUTTON */}
+              <button className="rr-btn" onClick={handleSubmit} disabled={loading} style={{ maxWidth: 420 }}>
+                {loading ? (
+                  <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
+                    <span style={{
+                      width: 16, height: 16,
+                      border: "2px solid rgba(255,255,255,0.3)",
+                      borderTop: "2px solid white",
+                      borderRadius: "50%",
+                      animation: "spin 0.8s linear infinite",
+                      display: "inline-block",
+                    }} />
+                    Registering...
+                  </span>
+                ) : "⚡ CREATE ACCOUNT"}
+              </button>
+            </>
+          ) : (
+            <>
+              {/* OTP */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 420 }}>
+                <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 14, lineHeight: 1.6 }}>
+                  Enter the 6-digit OTP sent to <b style={{ color: "white" }}>{data.email}</b>
+                </div>
+                <div style={{ position: "relative" }}>
+                  <span style={{
+                    position: "absolute", left: 17, top: "50%",
+                    transform: "translateY(-50%)",
+                    fontSize: 17,
+                    opacity: focused === "otp" ? 1 : 0.45,
+                    transition: "opacity 0.2s",
+                    pointerEvents: "none",
+                  }}>🔢</span>
+                  <input
+                    className="rr-input"
+                    name="otp"
+                    type="text"
+                    placeholder="Enter OTP"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    onFocus={() => setFocused("otp")}
+                    onBlur={() => setFocused("")}
+                    autoComplete="off"
+                    inputMode="numeric"
+                  />
+                </div>
+              </div>
+
+              <button className="rr-btn" onClick={handleVerifyOtp} disabled={loading} style={{ maxWidth: 420 }}>
+                {loading ? "Verifying..." : "✅ VERIFY OTP"}
+              </button>
+
+              <div style={{ marginTop: 12, textAlign: "center", color: "rgba(255,255,255,0.5)", fontSize: 13 }}>
+                Didn’t receive it?{" "}
+                <span onClick={handleResendOtp} style={{ color: "#00C6FF", cursor: "pointer", fontWeight: 600 }}>
+                  Resend OTP
+                </span>
+              </div>
+            </>
+          )}
 
           {/* SIGN IN LINK */}
           <div style={{
